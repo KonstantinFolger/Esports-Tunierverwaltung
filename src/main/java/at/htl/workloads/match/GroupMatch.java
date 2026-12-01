@@ -11,15 +11,14 @@ import java.time.LocalDateTime;
 @DiscriminatorValue("GROUP")
 public class GroupMatch extends Match {
 
-    // Nullable in the database because PLAYOFF rows share the table (SINGLE_TABLE).
     @Column(length = 20)
     private String groupName;
 
     public GroupMatch() {
     }
 
-    public GroupMatch(Team homeTeam, Team awayTeam, LocalDateTime scheduledAt, String groupName) {
-        super(homeTeam, awayTeam, scheduledAt);
+    public GroupMatch(Team team1, Team team2, LocalDateTime scheduledAt, String groupName) {
+        super(team1, team2, scheduledAt);
         this.groupName = groupName;
     }
 

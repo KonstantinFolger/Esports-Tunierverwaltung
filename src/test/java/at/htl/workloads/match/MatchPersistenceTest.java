@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
-/**
- * Checks the SINGLE_TABLE mapping: both match subclasses land in one table and come back
- * as the correct subclass. @TestTransaction rolls everything back after each test.
- */
 @QuarkusTest
 class MatchPersistenceTest {
 
@@ -53,9 +49,8 @@ class MatchPersistenceTest {
         entityManager.persist(groupMatch);
         entityManager.persist(playoffMatch);
         entityManager.flush();
-        entityManager.clear(); // force a real reload from the database
+        entityManager.clear();
 
-        // Polymorphic lookup via the abstract base class
         var loadedGroup = assertInstanceOf(GroupMatch.class,
                 entityManager.find(Match.class, groupMatch.getId()));
         var loadedPlayoff = assertInstanceOf(PlayoffMatch.class,
@@ -63,15 +58,14 @@ class MatchPersistenceTest {
 
         assertEquals("A", loadedGroup.getGroupName());
         assertEquals(MatchStatus.SCHEDULED, loadedGroup.getStatus());
-        assertEquals(home.getId(), loadedGroup.getHomeTeam().getId());
-        assertEquals(away.getId(), loadedGroup.getAwayTeam().getId());
+        assertEquals(home.getId(), loadedGroup.getTeam1().getId());
+        assertEquals(away.getId(), loadedGroup.getTeam2().getId());
 
         assertEquals(2, loadedPlayoff.getPlayoffRound());
         assertEquals(3, loadedPlayoff.getBestOf());
         assertEquals(MatchStatus.FINISHED, loadedPlayoff.getStatus());
-        assertEquals(2, loadedPlayoff.getHomeScore());
+        assertEquals(2, loadedPlayoff.getTeam1Score());
 
-        // Both rows live in the same table, told apart by the discriminator column
         var groupType = entityManager.createNativeQuery(
                 "select match_type from esports.tournament_match where id = :id", String.class)
                 .setParameter("id", groupMatch.getId()).getSingleResult();
@@ -80,9 +74,8 @@ class MatchPersistenceTest {
                 .setParameter("id", playoffMatch.getId()).getSingleResult();
         assertEquals("GROUP", groupType);
         assertEquals("PLAYOFF", playoffRow[0]);
-        assertNull(playoffRow[1]); // subclass columns of the other type stay NULL
+        assertNull(playoffRow[1]);
 
-        // Tournament side: venue and ordered matches
         var loadedTournament = entityManager.find(Tournament.class, tournament.getId());
         assertEquals("Linz", loadedTournament.getVenue().getCity());
         assertEquals(2, loadedTournament.getMatches().size());

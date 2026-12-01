@@ -45,7 +45,6 @@ public class Tournament {
     @Column(nullable = false, length = 20)
     private TournamentStatus status;
 
-    // Optional: online tournaments have no venue.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "venue_id")
     private Venue venue;
@@ -78,9 +77,6 @@ public class Tournament {
         registrations.add(registration);
     }
 
-    /**
-     * Adds a match to this tournament and keeps both sides of the relationship in sync.
-     */
     public void addMatch(Match match) {
         match.setTournament(this);
         matches.add(match);

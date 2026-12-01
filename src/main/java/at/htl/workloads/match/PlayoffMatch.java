@@ -10,7 +10,6 @@ import java.time.LocalDateTime;
 @DiscriminatorValue("PLAYOFF")
 public class PlayoffMatch extends Match {
 
-    // Wrapper types: GROUP rows store NULL in these columns (SINGLE_TABLE).
     private Integer playoffRound;
 
     private Integer bestOf;
@@ -18,8 +17,8 @@ public class PlayoffMatch extends Match {
     public PlayoffMatch() {
     }
 
-    public PlayoffMatch(Team homeTeam, Team awayTeam, LocalDateTime scheduledAt, int playoffRound, int bestOf) {
-        super(homeTeam, awayTeam, scheduledAt);
+    public PlayoffMatch(Team team1, Team team2, LocalDateTime scheduledAt, int playoffRound, int bestOf) {
+        super(team1, team2, scheduledAt);
         this.playoffRound = playoffRound;
         this.bestOf = bestOf;
     }

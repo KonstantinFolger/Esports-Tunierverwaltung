@@ -3,6 +3,7 @@ package at.htl.workloads.team;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 
+import java.util.List;
 import java.util.Optional;
 
 @ApplicationScoped
@@ -35,5 +36,16 @@ public class TeamRepositoryImpl implements TeamRepository {
     @Override
     public void add(Team team) {
         entityManager.persist(team);
+    }
+
+    @Override
+    public List<Team> findByTournament(Long tournamentId) {
+        return entityManager.createQuery("""
+                        select r.team from TournamentRegistration r
+                        where r.tournament.id = :tournamentId
+                        order by r.team.name
+                        """, Team.class)
+                .setParameter("tournamentId", tournamentId)
+                .getResultList();
     }
 }

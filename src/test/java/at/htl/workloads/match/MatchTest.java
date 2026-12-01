@@ -19,8 +19,8 @@ class MatchTest {
         var match = new GroupMatch(home, away, LocalDateTime.of(2026, 12, 5, 18, 0), "A");
 
         assertEquals(MatchStatus.SCHEDULED, match.getStatus());
-        assertNull(match.getHomeScore());
-        assertNull(match.getAwayScore());
+        assertNull(match.getTeam1Score());
+        assertNull(match.getTeam2Score());
     }
 
     @Test
@@ -29,8 +29,8 @@ class MatchTest {
 
         match.recordResult(2, 1);
 
-        assertEquals(2, match.getHomeScore());
-        assertEquals(1, match.getAwayScore());
+        assertEquals(2, match.getTeam1Score());
+        assertEquals(1, match.getTeam2Score());
         assertEquals(MatchStatus.FINISHED, match.getStatus());
     }
 }
