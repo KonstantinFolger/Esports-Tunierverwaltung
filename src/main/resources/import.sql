@@ -19,6 +19,37 @@ insert into esports.team (name, tag, founded_at) values ('Danube Dragons', 'DDR'
 insert into esports.team (name, tag, founded_at) values ('Alpine Wolves', 'ALW', '2018-01-20');
 insert into esports.team (name, tag, founded_at) values ('Graz Gladiators', 'GRZ', '2021-06-10');
 
+-- Fictitious players for the team detail page (JOINED inheritance).
+insert into esports.person (first_name, last_name, email) values
+    ('Mia', 'Berger', 'mia.berger@example.test'),
+    ('Lukas', 'Leitner', 'lukas.leitner@example.test'),
+    ('Sara', 'Huber', 'sara.huber@example.test'),
+    ('Emil', 'Gruber', 'emil.gruber@example.test'),
+    ('Nora', 'Wagner', 'nora.wagner@example.test');
+
+insert into esports.player (id, nickname, country, birth_date)
+select p.id, v.nickname, 'AT', v.birth_date
+from esports.person p
+join (values
+    ('mia.berger@example.test', 'Snowbyte', date '2003-02-14'),
+    ('lukas.leitner@example.test', 'PixelPaw', date '2004-07-08'),
+    ('sara.huber@example.test', 'Flare', date '2002-11-22'),
+    ('emil.gruber@example.test', 'Summit', date '2003-09-11'),
+    ('nora.wagner@example.test', 'Vortex', date '2005-04-04')
+) v(email, nickname, birth_date) on v.email = p.email;
+
+insert into esports.team_membership (team_id, player_id, joined_at, role)
+select t.id, p.id, date '2026-07-01', v.role
+from (values
+    ('LNX', 'Snowbyte', 'CAPTAIN'),
+    ('LNX', 'PixelPaw', 'PLAYER'),
+    ('DDR', 'Flare', 'CAPTAIN'),
+    ('ALW', 'Summit', 'CAPTAIN'),
+    ('GRZ', 'Vortex', 'CAPTAIN')
+) v(tag, nickname, role)
+join esports.team t on t.tag = v.tag
+join esports.player p on p.nickname = v.nickname;
+
 insert into esports.tournament_registration (tournament_id, team_id, registered_at, seed)
 select t.id, tm.id, '2026-11-01 10:00:00', null
 from esports.tournament t, esports.team tm
