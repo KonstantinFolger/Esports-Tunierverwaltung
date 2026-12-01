@@ -84,3 +84,10 @@ Der Assistent erstellt Backend-Boilerplate, DTOs, Service/Resource und Tests. **
 - `api/MatchResultResource` teilt sich `@Path("/api/use-cases")` mit `TeamRegistrationResource` (funktioniert).
 - Tests: `MatchResultServiceTest` (6), `MatchResultResourceTest` (6, legt eigene Daten über `TournamentTestDataFactory.createGroupMatch/createPlayoffMatch` an, damit Seed-Daten für `TournamentResourceTest` unverändert bleiben). `./mvnw test`: 41/41 grün.
 - Frontend: „Speichern“ auf der Turnierdetail-Seite funktioniert (Eingabe nur bei PLANNED/RUNNING sichtbar).
+
+## Ergänzungen nach Aufgabenabgleich
+
+- `GET /api/teams/{id}` liefert Teamdetails mit aktiven Mitgliedern für die bestehende Angular-Seite. `import.sql` legt fünf fiktive Spieler samt Mitgliedschaften an.
+- `POST /api/use-cases/schedule-match`, `PUT /api/matches/{id}/schedule` und `DELETE /api/matches/{id}` ergänzen Ansetzen, Verschieben und Absagen. Änderungen und Löschungen sind auf angesetzte Matches in offenen Turnieren beschränkt.
+- Drei komplexe Abfragen sind vorhanden: Gruppentabelle (JPQL), Teamdetails (Criteria mit Left-Fetch-Joins), Prüfung beider Turnieranmeldungen (Criteria mit Group By/Having).
+- README enthält Startanleitung und Demoablauf. Neue REST-Integrationstests decken Teamdetails und den Match-Lebenszyklus ab. Der reguläre Build war in dieser Sitzung durch fehlende Maven-/npm-Abhängigkeiten blockiert. Docker war ebenfalls nicht zugänglich. Mit lokal vorhandenen JARs kompilierten alle Java-Quellen, und 23 Unit-Tests liefen direkt über JUnit erfolgreich. PostgreSQL-Integration und Angular-Build bleiben ungeprüft.

@@ -2,6 +2,7 @@ package at.htl.workloads.match;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,8 +17,18 @@ public class MatchRepositoryImpl implements MatchRepository {
     }
 
     @Override
-    public Optional<Match> findById(Long id) {
-        return Optional.ofNullable(entityManager.find(Match.class, id));
+    public void add(Match match) {
+        entityManager.persist(match);
+    }
+
+    @Override
+    public void remove(Match match) {
+        entityManager.remove(match);
+    }
+
+    @Override
+    public Optional<Match> findByIdForUpdate(Long id) {
+        return Optional.ofNullable(entityManager.find(Match.class, id, LockModeType.PESSIMISTIC_WRITE));
     }
 
     @Override

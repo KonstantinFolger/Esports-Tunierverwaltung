@@ -40,7 +40,7 @@ class MatchResultServiceTest {
     @Test
     void recordsResultOnManagedMatch() {
         var match = groupMatch(TournamentStatus.RUNNING);
-        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(matchRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(match));
 
         var result = service.recordResult(new RecordResultRequest(1L, 3, 1));
 
@@ -53,7 +53,7 @@ class MatchResultServiceTest {
     @Test
     void firstResultStartsPlannedTournament() {
         var match = groupMatch(TournamentStatus.PLANNED);
-        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(matchRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(match));
 
         service.recordResult(new RecordResultRequest(1L, 0, 0));
 
@@ -62,7 +62,7 @@ class MatchResultServiceTest {
 
     @Test
     void unknownMatchThrowsNotFound() {
-        when(matchRepository.findById(1L)).thenReturn(Optional.empty());
+        when(matchRepository.findByIdForUpdate(1L)).thenReturn(Optional.empty());
 
         assertThrows(NotFoundException.class, () -> service.recordResult(new RecordResultRequest(1L, 1, 0)));
     }
@@ -71,7 +71,7 @@ class MatchResultServiceTest {
     void finishedMatchThrowsConflict() {
         var match = groupMatch(TournamentStatus.RUNNING);
         match.recordResult(1, 0);
-        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(matchRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(match));
 
         assertThrows(ConflictException.class, () -> service.recordResult(new RecordResultRequest(1L, 2, 0)));
         assertEquals(1, match.getTeam1Score());
@@ -80,7 +80,7 @@ class MatchResultServiceTest {
     @Test
     void finishedTournamentThrowsConflict() {
         var match = groupMatch(TournamentStatus.FINISHED);
-        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(matchRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(match));
 
         assertThrows(ConflictException.class, () -> service.recordResult(new RecordResultRequest(1L, 1, 0)));
         assertEquals(MatchStatus.SCHEDULED, match.getStatus());
@@ -89,7 +89,7 @@ class MatchResultServiceTest {
     @Test
     void playoffScoreMustMatchBestOf() {
         var match = playoffMatch(3);
-        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(matchRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(match));
 
         assertThrows(InvalidRequestException.class, () -> service.recordResult(new RecordResultRequest(1L, 1, 1)));
         assertThrows(InvalidRequestException.class, () -> service.recordResult(new RecordResultRequest(1L, 3, 0)));

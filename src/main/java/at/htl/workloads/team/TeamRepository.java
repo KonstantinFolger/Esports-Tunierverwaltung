@@ -5,6 +5,8 @@ import java.util.Optional;
 
 public interface TeamRepository {
 
+    Optional<Team> findById(Long id);
+
     Optional<Team> findWithMembers(Long id);
 
     Optional<Team> findByTag(String tag);

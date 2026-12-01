@@ -5,7 +5,11 @@ import java.util.Optional;
 
 public interface MatchRepository {
 
-    Optional<Match> findById(Long id);
+    void add(Match match);
+
+    void remove(Match match);
+
+    Optional<Match> findByIdForUpdate(Long id);
 
     List<Match> findByTournament(Long tournamentId);
 

@@ -17,6 +17,11 @@ public class TeamRepositoryImpl implements TeamRepository {
     }
 
     @Override
+    public Optional<Team> findById(Long id) {
+        return Optional.ofNullable(entityManager.find(Team.class, id));
+    }
+
+    @Override
     public Optional<Team> findWithMembers(Long id) {
         var builder = entityManager.getCriteriaBuilder();
         var query = builder.createQuery(Team.class);

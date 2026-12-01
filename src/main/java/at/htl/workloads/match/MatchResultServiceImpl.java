@@ -23,7 +23,7 @@ public class MatchResultServiceImpl implements MatchResultService {
     @Override
     @Transactional
     public MatchDTO recordResult(RecordResultRequest request) {
-        var match = matchRepository.findById(request.matchId())
+        var match = matchRepository.findByIdForUpdate(request.matchId())
                 .orElseThrow(() -> new NotFoundException("matchId",
                         "Match " + request.matchId() + " does not exist"));
 
