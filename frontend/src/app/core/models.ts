@@ -46,12 +46,12 @@ export interface Match {
   id: number;
   tournamentId: number;
   type: MatchType;
-  homeTeam: Team;
-  awayTeam: Team;
+  team1: Team;
+  team2: Team;
   scheduledAt: string;
   status: MatchStatus;
-  homeScore: number | null;
-  awayScore: number | null;
+  team1Score: number | null;
+  team2Score: number | null;
   groupName: string | null;
   playoffRound: number | null;
   bestOf: number | null;
@@ -93,8 +93,8 @@ export interface RegisterTeamRequest {
 
 export interface ScheduleMatchRequest {
   tournamentId: number;
-  homeTeamId: number;
-  awayTeamId: number;
+  team1Id: number;
+  team2Id: number;
   scheduledAt: string;
   type: MatchType;
   groupName?: string | null;

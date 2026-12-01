@@ -37,11 +37,11 @@ export class TournamentDetailPage {
   });
 
   /** Score inputs for scheduled matches, keyed by match id. */
-  protected readonly scores = new Map<number, { home: number | null; away: number | null }>();
+  protected readonly scores = new Map<number, { team1: number | null; team2: number | null }>();
 
   protected readonly scheduleForm = this.fb.group({
-    homeTeamId: [null as number | null, Validators.required],
-    awayTeamId: [null as number | null, Validators.required],
+    team1Id: [null as number | null, Validators.required],
+    team2Id: [null as number | null, Validators.required],
     scheduledAt: ['', Validators.required],
     type: ['GROUP' as MatchType, Validators.required],
     groupName: ['A'],
@@ -67,7 +67,7 @@ export class TournamentDetailPage {
         this.standings.set(data.standings);
         this.scores.clear();
         for (const m of data.matches) {
-          this.scores.set(m.id, { home: null, away: null });
+          this.scores.set(m.id, { team1: null, team2: null });
         }
         if (!this.scheduleForm.value.scheduledAt) {
           this.scheduleForm.patchValue({ scheduledAt: `${data.tournament.startDate}T18:00` });
@@ -81,19 +81,19 @@ export class TournamentDetailPage {
     return this.scores.get(matchId)!;
   }
 
-  protected setScore(matchId: number, side: 'home' | 'away', value: string): void {
+  protected setScore(matchId: number, side: 'team1' | 'team2', value: string): void {
     const entry = this.scoreFor(matchId);
     entry[side] = value === '' ? null : Number(value);
   }
 
   protected saveResult(match: Match): void {
     const entry = this.scoreFor(match.id);
-    if (entry.home === null || entry.away === null) {
+    if (entry.team1 === null || entry.team2 === null) {
       this.error.set('Bitte beide Ergebnisse eintragen.');
       return;
     }
-    this.run(this.api.recordResult(match.id, entry.home, entry.away),
-      `Ergebnis ${match.homeTeam.tag} ${entry.home}:${entry.away} ${match.awayTeam.tag} gespeichert.`);
+    this.run(this.api.recordResult(match.id, entry.team1, entry.team2),
+      `Ergebnis ${match.team1.tag} ${entry.team1}:${entry.team2} ${match.team2.tag} gespeichert.`);
   }
 
   protected schedule(): void {
@@ -105,8 +105,8 @@ export class TournamentDetailPage {
     const isGroup = value.type === 'GROUP';
     this.run(this.api.scheduleMatch({
       tournamentId: Number(this.id()),
-      homeTeamId: Number(value.homeTeamId),
-      awayTeamId: Number(value.awayTeamId),
+      team1Id: Number(value.team1Id),
+      team2Id: Number(value.team2Id),
       scheduledAt: value.scheduledAt!.length === 16 ? `${value.scheduledAt}:00` : value.scheduledAt!,
       type: value.type!,
       groupName: isGroup ? value.groupName : null,

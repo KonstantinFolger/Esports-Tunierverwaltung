@@ -97,20 +97,20 @@
         <span class="badge">{{ m.type === 'GROUP' ? 'Gruppe ' + m.groupName : 'Runde ' + m.playoffRound + ' · Bo' + m.bestOf }}</span>
       </div>
       <div class="teams">
-        <span class="home">{{ m.homeTeam.name }}</span>
+        <span class="team1">{{ m.team1.name }}</span>
         @if (m.status === 'FINISHED') {
-          <span class="score">{{ m.homeScore }} : {{ m.awayScore }}</span>
+          <span class="score">{{ m.team1Score }} : {{ m.team2Score }}</span>
         } @else if (canEdit()) {
           <span class="score-edit">
-            <input class="score" type="number" min="0" aria-label="Heim" (input)="setScore(m.id, 'home', $any($event.target).value)" />
+            <input class="score" type="number" min="0" aria-label="Team 1" (input)="setScore(m.id, 'team1', $any($event.target).value)" />
             :
-            <input class="score" type="number" min="0" aria-label="Gast" (input)="setScore(m.id, 'away', $any($event.target).value)" />
+            <input class="score" type="number" min="0" aria-label="Team 2" (input)="setScore(m.id, 'team2', $any($event.target).value)" />
             <button class="small" [disabled]="busy()" (click)="saveResult(m)">Speichern</button>
           </span>
         } @else {
           <span class="score muted">– : –</span>
         }
-        <span class="away">{{ m.awayTeam.name }}</span>
+        <span class="team2">{{ m.team2.name }}</span>
       </div>
     </div>
   </ng-template>
@@ -120,14 +120,14 @@
       <h2>Match ansetzen</h2>
       <form [formGroup]="scheduleForm" (ngSubmit)="schedule()">
         <div class="form-grid">
-          <label>Heim
-            <select formControlName="homeTeamId">
+          <label>Team 1
+            <select formControlName="team1Id">
               <option [ngValue]="null" disabled>Team wählen</option>
               @for (team of teams(); track team.id) { <option [ngValue]="team.id">{{ team.name }}</option> }
             </select>
           </label>
-          <label>Gast
-            <select formControlName="awayTeamId">
+          <label>Team 2
+            <select formControlName="team2Id">
               <option [ngValue]="null" disabled>Team wählen</option>
               @for (team of teams(); track team.id) { <option [ngValue]="team.id">{{ team.name }}</option> }
             </select>

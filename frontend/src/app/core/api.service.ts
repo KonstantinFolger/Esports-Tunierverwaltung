@@ -48,8 +48,8 @@ export class ApiService {
     return this.http.post<Match>('/api/use-cases/schedule-match', request);
   }
 
-  recordResult(matchId: number, homeScore: number, awayScore: number): Observable<Match> {
-    return this.http.post<Match>('/api/use-cases/record-result', { matchId, homeScore, awayScore });
+  recordResult(matchId: number, team1Score: number, team2Score: number): Observable<Match> {
+    return this.http.post<Match>('/api/use-cases/record-result', { matchId, team1Score, team2Score });
   }
 }
 
