@@ -6,10 +6,16 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 
+import at.htl.workloads.match.Match;
 import at.htl.workloads.team.Team;
+import at.htl.workloads.venue.Venue;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -39,10 +45,17 @@ public class Tournament {
     @Column(nullable = false, length = 20)
     private TournamentStatus status;
 
-    // Venue relationship follows with the Venue workload.
+    // Optional: online tournaments have no venue.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "venue_id")
+    private Venue venue;
 
     @OneToMany(mappedBy = "tournament")
     private List<TournamentRegistration> registrations = new ArrayList<>();
+
+    @OneToMany(mappedBy = "tournament")
+    @OrderBy("scheduledAt")
+    private List<Match> matches = new ArrayList<>();
 
     public Tournament() {
     }
@@ -63,6 +76,26 @@ public class Tournament {
         registration.setTournament(this);
         registration.setTeam(team);
         registrations.add(registration);
+    }
+
+    /**
+     * Adds a match to this tournament and keeps both sides of the relationship in sync.
+     */
+    public void addMatch(Match match) {
+        match.setTournament(this);
+        matches.add(match);
+    }
+
+    public List<Match> getMatches() {
+        return matches;
+    }
+
+    public Venue getVenue() {
+        return venue;
+    }
+
+    public void setVenue(Venue venue) {
+        this.venue = venue;
     }
 
     public List<TournamentRegistration> getRegistrations() {
