@@ -1,0 +1,60 @@
+<a [routerLink]="['/tournaments', id()]" class="back">← Zurück zum Turnier</a>
+<h1>Team anmelden</h1>
+@if (tournament(); as t) {
+  <p class="muted">für <strong>{{ t.name }}</strong> ({{ t.startDate | date: 'dd.MM.yyyy' }})</p>
+  @if (t.status !== 'PLANNED') {
+    <div class="alert error">Dieses Turnier nimmt keine Anmeldungen mehr an.</div>
+  }
+}
+
+@if (error(); as message) {
+  <div class="alert error">{{ message }}</div>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <section class="card">
+    <h2>Team</h2>
+    <div class="form-grid">
+      <label>Teamname <input formControlName="name" maxlength="120" /></label>
+      <label>Tag (max. 8) <input formControlName="tag" maxlength="8" class="upper" /></label>
+      <label>Gegründet am <input type="date" formControlName="foundedAt" [max]="today" /></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row spread">
+      <h2>Spieler ({{ players.length }})</h2>
+      <button type="button" (click)="addPlayer()">+ Spieler</button>
+    </div>
+    @if (captainCount() > 1) {
+      <div class="alert error">Nur ein Captain pro Team erlaubt.</div>
+    }
+    <div formArrayName="players">
+      @for (player of players.controls; track player; let i = $index) {
+        <fieldset [formGroupName]="i">
+          <legend>Spieler {{ i + 1 }}</legend>
+          <div class="form-grid">
+            <label>Vorname <input formControlName="firstName" /></label>
+            <label>Nachname <input formControlName="lastName" /></label>
+            <label>Nickname <input formControlName="nickname" /></label>
+            <label>E-Mail <input type="email" formControlName="email" /></label>
+            <label>Land (ISO) <input formControlName="country" maxlength="2" class="upper" /></label>
+            <label>Geburtsdatum <input type="date" formControlName="birthDate" [max]="today" /></label>
+            <label>Rolle
+              <select formControlName="role">
+                @for (r of roles; track r) { <option [value]="r">{{ roleLabel[r] }}</option> }
+              </select>
+            </label>
+          </div>
+          @if (players.length > 1) {
+            <button type="button" class="small remove" (click)="removePlayer(i)">Entfernen</button>
+          }
+        </fieldset>
+      }
+    </div>
+  </section>
+
+  <button class="primary" type="submit" [disabled]="busy() || tournament()?.status !== 'PLANNED'">
+    {{ busy() ? 'Wird angemeldet …' : 'Team anmelden' }}
+  </button>
+</form>

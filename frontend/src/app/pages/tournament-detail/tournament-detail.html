@@ -1,0 +1,164 @@
+<a routerLink="/" class="back">← Alle Turniere</a>
+
+@if (error(); as message) {
+  <div class="alert error">{{ message }}</div>
+}
+@if (success(); as message) {
+  <div class="alert success">{{ message }}</div>
+}
+
+@if (tournament(); as t) {
+  <section class="card">
+    <div class="row spread">
+      <div>
+        <span class="badge" [class]="t.status">{{ statusLabel[t.status] }}</span>
+        <h1>{{ t.name }}</h1>
+        <div class="muted">
+          {{ t.startDate | date: 'dd.MM.yyyy' }} – {{ t.endDate | date: 'dd.MM.yyyy' }}
+          · {{ t.venue ? t.venue.name + ', ' + t.venue.city : 'Online' }}
+          · Preisgeld {{ t.prizePool | currency: 'EUR' }}
+        </div>
+      </div>
+      @if (canRegister()) {
+        <a class="button primary" [routerLink]="['/tournaments', t.id, 'register']">+ Team anmelden</a>
+      }
+    </div>
+  </section>
+
+  <div class="columns">
+    <section class="card">
+      <h2>Teams ({{ teams().length }})</h2>
+      @for (team of teams(); track team.id) {
+        <a class="team-link" [routerLink]="['/teams', team.id]">
+          <span class="tag">{{ team.tag }}</span> {{ team.name }}
+        </a>
+      } @empty {
+        <p class="muted">Noch keine Teams angemeldet.</p>
+      }
+    </section>
+
+    <section class="card">
+      <h2>Gruppentabelle</h2>
+      @for (group of standings(); track group.groupName) {
+        <h3>Gruppe {{ group.groupName }}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Team</th><th class="num">Sp</th><th class="num">S</th><th class="num">U</th>
+                <th class="num">N</th><th class="num">Diff</th><th class="num">Pkt</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of group.rows; track row.teamId; let i = $index) {
+                <tr>
+                  <td>{{ i + 1 }}</td>
+                  <td><a [routerLink]="['/teams', row.teamId]">{{ row.teamName }}</a></td>
+                  <td class="num">{{ row.played }}</td>
+                  <td class="num">{{ row.wins }}</td>
+                  <td class="num">{{ row.draws }}</td>
+                  <td class="num">{{ row.losses }}</td>
+                  <td class="num">{{ row.scoreFor - row.scoreAgainst }}</td>
+                  <td class="num"><strong>{{ row.points }}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @empty {
+        <p class="muted">Noch keine Gruppenspiele mit Ergebnis.</p>
+      }
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Matches</h2>
+    @if (matches().length === 0) {
+      <p class="muted">Noch keine Matches angesetzt.</p>
+    }
+    @if (groupMatches().length) {
+      <h3>Gruppenphase</h3>
+      @for (m of groupMatches(); track m.id) {
+        <ng-container [ngTemplateOutlet]="matchRow" [ngTemplateOutletContext]="{ $implicit: m }" />
+      }
+    }
+    @if (playoffMatches().length) {
+      <h3>Playoffs</h3>
+      @for (m of playoffMatches(); track m.id) {
+        <ng-container [ngTemplateOutlet]="matchRow" [ngTemplateOutletContext]="{ $implicit: m }" />
+      }
+    }
+  </section>
+
+  <ng-template #matchRow let-m>
+    <div class="match">
+      <div class="when muted">
+        {{ m.scheduledAt | date: 'EE dd.MM. HH:mm' }}
+        <span class="badge">{{ m.type === 'GROUP' ? 'Gruppe ' + m.groupName : 'Runde ' + m.playoffRound + ' · Bo' + m.bestOf }}</span>
+      </div>
+      <div class="teams">
+        <span class="home">{{ m.homeTeam.name }}</span>
+        @if (m.status === 'FINISHED') {
+          <span class="score">{{ m.homeScore }} : {{ m.awayScore }}</span>
+        } @else if (canEdit()) {
+          <span class="score-edit">
+            <input class="score" type="number" min="0" aria-label="Heim" (input)="setScore(m.id, 'home', $any($event.target).value)" />
+            :
+            <input class="score" type="number" min="0" aria-label="Gast" (input)="setScore(m.id, 'away', $any($event.target).value)" />
+            <button class="small" [disabled]="busy()" (click)="saveResult(m)">Speichern</button>
+          </span>
+        } @else {
+          <span class="score muted">– : –</span>
+        }
+        <span class="away">{{ m.awayTeam.name }}</span>
+      </div>
+    </div>
+  </ng-template>
+
+  @if (canEdit() && teams().length >= 2) {
+    <section class="card">
+      <h2>Match ansetzen</h2>
+      <form [formGroup]="scheduleForm" (ngSubmit)="schedule()">
+        <div class="form-grid">
+          <label>Heim
+            <select formControlName="homeTeamId">
+              <option [ngValue]="null" disabled>Team wählen</option>
+              @for (team of teams(); track team.id) { <option [ngValue]="team.id">{{ team.name }}</option> }
+            </select>
+          </label>
+          <label>Gast
+            <select formControlName="awayTeamId">
+              <option [ngValue]="null" disabled>Team wählen</option>
+              @for (team of teams(); track team.id) { <option [ngValue]="team.id">{{ team.name }}</option> }
+            </select>
+          </label>
+          <label>Termin
+            <input type="datetime-local" formControlName="scheduledAt" [min]="t.startDate + 'T00:00'" [max]="t.endDate + 'T23:59'" />
+          </label>
+          <label>Phase
+            <select formControlName="type">
+              <option value="GROUP">Gruppenphase</option>
+              <option value="PLAYOFF">Playoffs</option>
+            </select>
+          </label>
+          @if (scheduleForm.value.type === 'GROUP') {
+            <label>Gruppe <input formControlName="groupName" maxlength="10" /></label>
+          } @else {
+            <label>Runde <input type="number" min="1" formControlName="playoffRound" /></label>
+            <label>Best of
+              <select formControlName="bestOf">
+                <option [ngValue]="1">Bo1</option>
+                <option [ngValue]="3">Bo3</option>
+                <option [ngValue]="5">Bo5</option>
+                <option [ngValue]="7">Bo7</option>
+              </select>
+            </label>
+          }
+        </div>
+        <div class="row actions">
+          <button class="primary" type="submit" [disabled]="busy()">Match ansetzen</button>
+        </div>
+      </form>
+    </section>
+  }
+}

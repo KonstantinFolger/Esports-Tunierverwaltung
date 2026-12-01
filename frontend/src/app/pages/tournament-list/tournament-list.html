@@ -1,0 +1,28 @@
+<h1>Turniere</h1>
+<p class="muted">Alle Turniere mit Austragungsort und Anmeldestand.</p>
+
+@if (error(); as message) {
+  <div class="alert error">{{ message }}</div>
+}
+@if (loading()) {
+  <p class="muted">Lade Turniere …</p>
+}
+
+<div class="grid">
+  @for (t of tournaments(); track t.id) {
+    <a class="card tournament" [routerLink]="['/tournaments', t.id]">
+      <div class="row spread">
+        <span class="badge" [class]="t.status">{{ statusLabel[t.status] }}</span>
+        <span class="prize">{{ t.prizePool | currency: 'EUR' }}</span>
+      </div>
+      <h2>{{ t.name }}</h2>
+      <div class="muted">{{ t.startDate | date: 'dd.MM.yyyy' }} – {{ t.endDate | date: 'dd.MM.yyyy' }}</div>
+      <div class="muted">{{ t.venue ? t.venue.name + ', ' + t.venue.city : 'Online' }}</div>
+      <div class="teams">{{ t.registeredTeams }} {{ t.registeredTeams === 1 ? 'Team' : 'Teams' }} angemeldet</div>
+    </a>
+  } @empty {
+    @if (!loading() && !error()) {
+      <p class="muted">Noch keine Turniere vorhanden.</p>
+    }
+  }
+</div>

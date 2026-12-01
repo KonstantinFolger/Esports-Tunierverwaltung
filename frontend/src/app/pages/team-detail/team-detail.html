@@ -1,0 +1,41 @@
+@if (registered(); as tournamentId) {
+  <div class="alert success">
+    Team erfolgreich angemeldet. <a [routerLink]="['/tournaments', tournamentId]">Zurück zum Turnier</a>
+  </div>
+} @else {
+  <a routerLink="/" class="back">← Alle Turniere</a>
+}
+
+@if (error(); as message) {
+  <div class="alert error">{{ message }}</div>
+}
+
+@if (team(); as t) {
+  <section class="card">
+    <span class="badge">{{ t.tag }}</span>
+    <h1>{{ t.name }}</h1>
+    <div class="muted">Gegründet am {{ t.foundedAt | date: 'dd.MM.yyyy' }}</div>
+  </section>
+
+  <section class="card">
+    <h2>Kader ({{ t.members.length }})</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nickname</th><th>Name</th><th>Land</th><th>Rolle</th><th>Dabei seit</th></tr>
+        </thead>
+        <tbody>
+          @for (m of t.members; track m.playerId) {
+            <tr>
+              <td><strong>{{ m.nickname }}</strong></td>
+              <td>{{ m.firstName }} {{ m.lastName }}</td>
+              <td>{{ m.country }}</td>
+              <td><span class="badge" [class]="m.role">{{ roleLabel[m.role] }}</span></td>
+              <td>{{ m.joinedAt | date: 'dd.MM.yyyy' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

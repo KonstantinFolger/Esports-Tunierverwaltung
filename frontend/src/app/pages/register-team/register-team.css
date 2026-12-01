@@ -1,0 +1,9 @@
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px 16px;
+  margin: 0 0 12px;
+}
+legend { padding: 0 6px; font-weight: 600; }
+.remove { margin-top: 12px; }
+.upper { text-transform: uppercase; }
