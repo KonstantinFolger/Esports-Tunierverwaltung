@@ -2,7 +2,6 @@ package at.htl.workloads.team;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.criteria.JoinType;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,12 +22,16 @@ public class TeamRepositoryImpl implements TeamRepository {
 
     @Override
     public Optional<Team> findWithMembers(Long id) {
-        var builder = entityManager.getCriteriaBuilder();
-        var query = builder.createQuery(Team.class);
-        var team = query.from(Team.class);
-        team.fetch("memberships", JoinType.LEFT).fetch("player", JoinType.LEFT);
-        query.select(team).distinct(true).where(builder.equal(team.get("id"), id));
-        return entityManager.createQuery(query).getResultList().stream().findFirst();
+        return entityManager.createQuery("""
+                        select distinct t from Team t
+                        left join fetch t.memberships m
+                        left join fetch m.player
+                        where t.id = :id
+                        """, Team.class)
+                .setParameter("id", id)
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     @Override

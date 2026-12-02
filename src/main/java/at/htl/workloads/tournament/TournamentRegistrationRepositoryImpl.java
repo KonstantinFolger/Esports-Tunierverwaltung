@@ -14,16 +14,19 @@ public class TournamentRegistrationRepositoryImpl implements TournamentRegistrat
 
     @Override
     public boolean containsBothTeams(Long tournamentId, Long team1Id, Long team2Id) {
-        var builder = entityManager.getCriteriaBuilder();
-        var query = builder.createQuery(Long.class);
-        var registration = query.from(TournamentRegistration.class);
-        var tournament = registration.get("tournament").<Long>get("id");
-        var team = registration.get("team").<Long>get("id");
-        query.select(tournament)
-                .where(builder.equal(tournament, tournamentId), team.in(team1Id, team2Id))
-                .groupBy(tournament)
-                .having(builder.equal(builder.countDistinct(team), 2L));
-        return !entityManager.createQuery(query).getResultList().isEmpty();
+        var matchingTournaments = entityManager.createQuery("""
+                        select r.tournament.id from TournamentRegistration r
+                        where r.tournament.id = :tournamentId
+                          and r.team.id in (:team1Id, :team2Id)
+                        group by r.tournament.id
+                        having count(distinct r.team.id) = 2
+                        """, Long.class)
+                .setParameter("tournamentId", tournamentId)
+                .setParameter("team1Id", team1Id)
+                .setParameter("team2Id", team2Id)
+                .getResultList();
+
+        return !matchingTournaments.isEmpty();
     }
 
     @Override
