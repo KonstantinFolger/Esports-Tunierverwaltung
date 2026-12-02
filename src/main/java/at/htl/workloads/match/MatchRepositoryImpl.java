@@ -49,21 +49,17 @@ public class MatchRepositoryImpl implements MatchRepository {
         return entityManager.createQuery("""
                         select new at.htl.workloads.match.StandingRow(
                             m.groupName, t.id, t.name, t.tag,
-                            sum(case when m.status = :finished then 1 else 0 end),
-                            sum(case when m.status = :finished
-                                      and ((m.team1.id = t.id and m.team1Score > m.team2Score)
-                                        or (m.team2.id = t.id and m.team2Score > m.team1Score))
-                                     then 1 else 0 end),
-                            sum(case when m.status = :finished and m.team1Score = m.team2Score then 1 else 0 end),
-                            sum(case when m.status <> :finished then 0
-                                     when m.team1.id = t.id then m.team1Score
-                                     else m.team2Score end),
-                            sum(case when m.status <> :finished then 0
-                                     when m.team1.id = t.id then m.team2Score
-                                     else m.team1Score end))
+                            count(m),
+                            sum(case when m.team1.id = t.id and m.team1Score > m.team2Score then 1
+                                     when m.team2.id = t.id and m.team2Score > m.team1Score then 1
+                                     else 0 end),
+                            sum(case when m.team1Score = m.team2Score then 1 else 0 end),
+                            sum(case when m.team1.id = t.id then m.team1Score else m.team2Score end),
+                            sum(case when m.team1.id = t.id then m.team2Score else m.team1Score end))
                         from GroupMatch m
                         join Team t on t.id = m.team1.id or t.id = m.team2.id
                         where m.tournament.id = :tournamentId
+                          and m.status = :finished
                         group by m.groupName, t.id, t.name, t.tag
                         """, StandingRow.class)
                 .setParameter("tournamentId", tournamentId)
