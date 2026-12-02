@@ -73,7 +73,7 @@ public class MatchScheduleService {
     }
 
     private Match requireScheduledMatch(Long id) {
-        var match = matches.findByIdForUpdate(id)
+        var match = matches.findById(id)
                 .orElseThrow(() -> new NotFoundException("matchId", "Match " + id + " does not exist"));
         requireOpen(match.getTournament());
         if (match.getStatus() != MatchStatus.SCHEDULED) {

@@ -14,20 +14,12 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 @ApplicationScoped
 public class TournamentServiceImpl implements TournamentService {
-
-    private static final Comparator<StandingRowDTO> STANDING_ORDER = Comparator
-            .comparingInt(StandingRowDTO::points).reversed()
-            .thenComparing(Comparator.comparingInt(
-                    (StandingRowDTO row) -> row.scoreFor() - row.scoreAgainst()).reversed())
-            .thenComparing(Comparator.comparingInt(StandingRowDTO::scoreFor).reversed())
-            .thenComparing(StandingRowDTO::teamName);
 
     private final TournamentRepository tournamentRepository;
     private final TeamRepository teamRepository;
@@ -83,15 +75,37 @@ public class TournamentServiceImpl implements TournamentService {
     @Transactional
     public List<GroupStandingDTO> findStandings(Long id) {
         requireTournament(id);
+
         Map<String, List<StandingRowDTO>> rowsByGroup = new TreeMap<>();
         for (var row : matchRepository.findStandings(id)) {
-            rowsByGroup.computeIfAbsent(row.groupName(), group -> new ArrayList<>())
-                    .add(matchMapper.toDto(row));
+            if (!rowsByGroup.containsKey(row.groupName())) {
+                rowsByGroup.put(row.groupName(), new ArrayList<>());
+            }
+            rowsByGroup.get(row.groupName()).add(matchMapper.toDto(row));
         }
-        return rowsByGroup.entrySet().stream()
-                .map(entry -> new GroupStandingDTO(entry.getKey(),
-                        entry.getValue().stream().sorted(STANDING_ORDER).toList()))
-                .toList();
+
+        List<GroupStandingDTO> result = new ArrayList<>();
+        for (String groupName : rowsByGroup.keySet()) {
+            List<StandingRowDTO> rows = rowsByGroup.get(groupName);
+            rows.sort((a, b) -> compareStandings(a, b));
+            result.add(new GroupStandingDTO(groupName, rows));
+        }
+        return result;
+    }
+
+    private int compareStandings(StandingRowDTO a, StandingRowDTO b) {
+        if (a.points() != b.points()) {
+            return b.points() - a.points();
+        }
+        int differenceA = a.scoreFor() - a.scoreAgainst();
+        int differenceB = b.scoreFor() - b.scoreAgainst();
+        if (differenceA != differenceB) {
+            return differenceB - differenceA;
+        }
+        if (a.scoreFor() != b.scoreFor()) {
+            return b.scoreFor() - a.scoreFor();
+        }
+        return a.teamName().compareTo(b.teamName());
     }
 
     private Tournament requireTournament(Long id) {

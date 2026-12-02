@@ -9,7 +9,7 @@ public interface MatchRepository {
 
     void remove(Match match);
 
-    Optional<Match> findByIdForUpdate(Long id);
+    Optional<Match> findById(Long id);
 
     List<Match> findByTournament(Long tournamentId);
 

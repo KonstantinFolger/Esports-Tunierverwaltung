@@ -19,17 +19,15 @@ public class MatchMapper {
         String groupName = null;
         Integer playoffRound = null;
         Integer bestOf = null;
-        switch (match) {
-            case GroupMatch groupMatch -> {
-                type = MatchType.GROUP;
-                groupName = groupMatch.getGroupName();
-            }
-            case PlayoffMatch playoffMatch -> {
-                type = MatchType.PLAYOFF;
-                playoffRound = playoffMatch.getPlayoffRound();
-                bestOf = playoffMatch.getBestOf();
-            }
-            default -> throw new IllegalStateException("Unknown match type " + match.getClass());
+        if (match instanceof GroupMatch) {
+            GroupMatch groupMatch = (GroupMatch) match;
+            type = MatchType.GROUP;
+            groupName = groupMatch.getGroupName();
+        } else if (match instanceof PlayoffMatch) {
+            PlayoffMatch playoffMatch = (PlayoffMatch) match;
+            type = MatchType.PLAYOFF;
+            playoffRound = playoffMatch.getPlayoffRound();
+            bestOf = playoffMatch.getBestOf();
         }
         return new MatchDTO(
                 match.getId(),

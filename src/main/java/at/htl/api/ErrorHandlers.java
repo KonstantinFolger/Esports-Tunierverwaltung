@@ -11,8 +11,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.jboss.resteasy.reactive.server.ServerExceptionMapper;
 
-import java.util.Comparator;
-
 public class ErrorHandlers {
 
     @ServerExceptionMapper
@@ -37,10 +35,16 @@ public class ErrorHandlers {
 
     @ServerExceptionMapper
     public Response validation(ConstraintViolationException e) {
-        return e.getConstraintViolations().stream()
-                .min(Comparator.comparing(v -> v.getPropertyPath().toString()))
-                .map(v -> error(400, fieldName(v), v.getMessage()))
-                .orElse(error(400, "request", "Request validation failed"));
+        ConstraintViolation<?> violation = e.getConstraintViolations().iterator().next();
+
+        // the path looks like "registerTeam.request.players[0].email", the last part is the field
+        String field = "request";
+        for (Path.Node node : violation.getPropertyPath()) {
+            if (node.getName() != null) {
+                field = node.getName();
+            }
+        }
+        return error(400, field, violation.getMessage());
     }
 
     private Response error(int status, String field, String message) {
@@ -48,15 +52,5 @@ public class ErrorHandlers {
                 .type(MediaType.APPLICATION_JSON)
                 .entity(new ErrorDto(field, message))
                 .build();
-    }
-
-    private String fieldName(ConstraintViolation<?> violation) {
-        String field = "request";
-        for (Path.Node node : violation.getPropertyPath()) {
-            if (node.getName() != null) {
-                field = node.getName();
-            }
-        }
-        return field;
     }
 }
