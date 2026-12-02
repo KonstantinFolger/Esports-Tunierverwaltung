@@ -1,4 +1,4 @@
-# Anweisungen für den Coding-Agent
+c# Anweisungen für den Coding-Agent
 
 ## Beim Start jeder Session
 
