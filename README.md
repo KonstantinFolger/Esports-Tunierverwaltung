@@ -20,6 +20,8 @@ Voraussetzungen sind Java ab Version 25, Docker mit Compose und Node.js. Die lok
 
 ## JPA in der Demo erklären
 
+Das Datenmodell ist als ERD in [docs/ERD.md](docs/ERD.md) dokumentiert.
+
 | Stelle | Was man daran zeigen kann |
 | --- | --- |
 | `Tournament → Match` | Master/Detail. Ein Turnier führt mehrere Matches. Die Fremdschlüssel liegen in der Match-Tabelle. |
